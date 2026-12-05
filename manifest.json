@@ -8,6 +8,14 @@
     "category": "Live TV",
     "versions": [
       {
+        "version": "0.3.1.1",
+        "changelog": "Recognize provider INF responses before parsing media addresses. Explain the provider's account-activity requirement in the administrator warning and viewer catalogue instead of treating it as an unsupported media URL. Do not retry authentication for provider access decisions or expose arbitrary upstream information.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/Nunak/jellyfin-plugin-tipsport/releases/download/v0.3.1.1/Tipsport_0.3.1.1.zip",
+        "checksum": "110872bdc6813fac0871ce0a5a9fb7f6",
+        "timestamp": "2026-12-04T00:00:00Z"
+      },
+      {
         "version": "0.3.1.0",
         "changelog": "Fix multi-viewer Live TV setup: maintain unlimited local M3U tuner handles with sharing while the relay still enforces one provider input. Default Tipsport channel access for enabled TV viewers, including new users, with opt-out controls. Enable iOS compatibility in new configurations and preserve explicit saved choices.",
         "targetAbi": "12.4.0.0",
