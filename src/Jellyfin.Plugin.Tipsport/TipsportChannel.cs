@@ -19,14 +19,14 @@ public sealed class TipsportChannel(TipsportClient client, SessionStore sessions
 {
     public string Name => "Tipsport";
     public string Description => "Živé sportovní přenosy z vlastního účtu Tipsport.";
-    public string DataVersion => "7";
+    public string DataVersion => "8";
     public string HomePageUrl => TipsportClient.Origin(Config.Region);
     public ChannelParentalRating ParentalRating => ChannelParentalRating.GeneralAudience;
     private static PluginConfiguration Config => Plugin.Instance?.Configuration ?? new();
     public string GetCacheKey(string? userId)
     {
         var status = relay.Status;
-        return (DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 30).ToString(CultureInfo.InvariantCulture) + ":" + status.MatchId + ":" + status.Acquisitions + ":" + status.Reconnecting;
+        return (DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 30).ToString(CultureInfo.InvariantCulture) + ":" + status.MatchId + ":" + status.Acquisitions + ":" + status.Reconnecting + ":" + client.PlaybackNotice;
     }
     public bool IsEnabledFor(string userId)
     {
@@ -70,7 +70,7 @@ public sealed class TipsportChannel(TipsportClient client, SessionStore sessions
         }
         if (string.IsNullOrEmpty(query.FolderId))
         {
-            if (client.LastWarning != null) items.Add(Folder("warning", "Tipsport vyžaduje kontrolu správcem – přihlášení nebo dostupnost"));
+            if (client.LastWarning != null) items.Add(Folder("warning", client.PlaybackNotice ?? "Tipsport vyžaduje kontrolu správcem – přihlášení nebo dostupnost"));
             foreach (var team in Favourites.List(Config.FavouriteTeam, Config.AdditionalFavouriteTeams))
             {
                 var favourite = Media(team.Id, team.Name + " – živý přenos",
@@ -114,7 +114,7 @@ public sealed class TipsportChannel(TipsportClient client, SessionStore sessions
     private ChannelItemInfo Folder(string id, string name) => new() { Id = id, Name = name, ImageUrl = Artwork("sport"), Type = ChannelItemType.Folder, FolderType = ChannelFolderType.Container };
     private ChannelItemInfo Media(string id, string name, string overview, string artwork = "live") => new()
     {
-        Id = id, Name = name, Overview = overview, ImageUrl = Artwork(artwork), Type = ChannelItemType.Media,
+        Id = id, Name = name, Overview = client.PlaybackNotice != null ? client.LastWarning + "\n\n" + overview : overview, ImageUrl = Artwork(artwork), Type = ChannelItemType.Media,
         MediaType = ChannelMediaType.Video, ContentType = ChannelMediaContentType.Clip, IsLiveStream = true
     };
     public async Task<IEnumerable<MediaSourceInfo>> GetChannelItemMediaInfo(string id, CancellationToken token)

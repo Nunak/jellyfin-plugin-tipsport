@@ -10,6 +10,8 @@ Verze **0.3.1.0** opravuje nastavení pro více diváků v TV vysílání. Vlast
 
 ## Co umí
 
+Verze **0.3.1.1** rozpoznává informační odpověď `INF` místo adresy videa. Při nesplněné podmínce aktivity účtu ukáže důvod v administraci, na kartě upozornění a v popisech přenosů po obnovení knihovny. Podmínku určuje Tipsport; plugin ji neobchází a nepovažuje ji za neplatné přihlášení. Jiný informační obsah poskytovatele zobrazí pouze jako obecné odmítnutí, bez přebírání HTML či soukromých údajů. Detail chyby v samotném přehrávači nadále závisí na klientovi Jellyfinu.
+
 - Knihovna Tipsport: živé zápasy, připravované zápasy a složky podle sportu, navíc **01 · Oblíbené** a **02 · Dnes**. Dnešní den se počítá podle Europe/Prague; probíhající přenosy jsou zahrnuté i bez času začátku.
 - V seznamu zápasů řadí oblíbené týmy před ostatní, poté podle známého začátku; neznámé časy jsou poslední. Používá nativní metadata řazení Jellyfinu a při prvním importu je doplní během obnovy metadat. Vlastní řazení vybrané klientem má přednost.
 - Přenosy s výslovným příznakem ukončení od poskytovatele skryje; samotný minulý čas začátku nepovažuje za konec zápasu. Položky stažené z aktuálního programu odstraní Jellyfin při obnovení katalogu.

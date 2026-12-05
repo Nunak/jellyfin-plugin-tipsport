@@ -175,7 +175,7 @@ public sealed class BrowserLogin : IHostedService, IDisposable
                     // An anonymous cookie is never allowed to replace the existing working session.
                     _sessions.SaveBrowserSession(candidate, region, revision);
                     if (credentials != null && remember) _sessions.SaveCredentials(credentials, candidate);
-                    lock (_gate) { _confirmed = DateTimeOffset.UtcNow; SetState("signed-in", "Přihlášení k Tipsportu je ověřené a uložené. Nabídku zápasů lze načíst."); }
+                    lock (_gate) { _confirmed = DateTimeOffset.UtcNow; SetState("signed-in", "Přihlášení k Tipsportu je ověřené a uložené. Dostupnost jednotlivých přenosů určuje Tipsport."); }
                     return true;
                 }
                 if (credentials != null)

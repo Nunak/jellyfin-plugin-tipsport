@@ -27,6 +27,7 @@ public sealed class TipsportClient : IDisposable
     private int? _sourceBitrate;
     internal int? KnownSourceBitrate(string id) => QualityMatchId == id ? _sourceBitrate : null;
     public string? LastWarning { get; private set; }
+    public string? PlaybackNotice { get; private set; }
     public bool AuthenticationRequired { get; private set; }
     public DateTimeOffset? LastSuccessfulCatalogue { get; private set; }
     public DateTimeOffset? LastFailure { get; private set; }
@@ -47,7 +48,7 @@ public sealed class TipsportClient : IDisposable
             ConnectCallback = ConnectPublic
         }) { Timeout = TimeSpan.FromSeconds(15) };
     }
-    public void Invalidate() { _cacheUntil = DateTimeOffset.MinValue; LastWarning = null; _streamWarning = false; AuthenticationRequired = false; }
+    public void Invalidate() { _cacheUntil = DateTimeOffset.MinValue; LastWarning = null; PlaybackNotice = null; _streamWarning = false; AuthenticationRequired = false; }
     public async Task<IReadOnlyList<SportMatch>> GetMatches(CancellationToken token)
     {
         if (!_sessions.HasSession) throw new TipsportException("Přihlášení k Tipsportu chybí. Správce použije tlačítko Přihlásit k Tipsportu v nastavení pluginu.", true);
@@ -84,18 +85,16 @@ public sealed class TipsportClient : IDisposable
         {
             var uri = await ResolveCore(matchId, token).ConfigureAwait(false);
             QualityMatchId = matchId;
-            LastWarning = null; _streamWarning = false;
+            LastWarning = null; PlaybackNotice = null; _streamWarning = false; AuthenticationRequired = false;
             return uri;
         }
-        catch (TipsportException e) { AuthenticationRequired = e.AuthenticationRequired; _streamWarning = true; Warn(e.Message); throw; }
+        catch (TipsportException e) { AuthenticationRequired = e.AuthenticationRequired; PlaybackNotice = e.ViewerNotice; _streamWarning = true; Warn(e.Message); throw; }
     }
     private async Task<Uri> ResolveCore(string matchId, CancellationToken token)
     {
         if (!Catalogue.IsMatchId(matchId)) throw new TipsportException("Neplatný zápas.");
         using var document = await Fetch(new(Origin(Config.Region) + "/rest/offer/v2/live/matches/" + matchId + "/stream?deviceType=DESKTOP"), true, token).ConfigureAwait(false);
-        var root = document.RootElement;
-        var type = Catalogue.Text(root, "type");
-        var target = CheckedUri(Catalogue.Text(root, "data"));
+        var (type, target) = ProviderStreamReply.Read(document.RootElement);
         if (type == "URL_IMG")
         {
             using var external = await Fetch(target, false, token).ConfigureAwait(false);
@@ -107,7 +106,6 @@ public sealed class TipsportClient : IDisposable
             if (external.RootElement.TryGetProperty("url", out var url) && url.TryGetProperty("hls", out var hls)) return await BestQuality(CheckedUri(Catalogue.Text(hls, "url")), token).ConfigureAwait(false);
             throw new TipsportException("Poskytovatel neposkytl HLS přenos.");
         }
-        if (type.Contains("URL", StringComparison.Ordinal)) throw new TipsportException("Tento typ přenosu plugin nepodporuje.");
         return await BestQuality(target, token).ConfigureAwait(false);
     }
     private async Task<Uri> BestQuality(Uri uri, CancellationToken token)
